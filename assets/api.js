@@ -88,3 +88,17 @@ function formatDateRange(startDate, endDate, lang) {
 
     return `${startFormatted} - ${endFormatted}`;
 }
+
+// Format a suggested leave date for display as a chip
+function formatLeaveDate(dateString, lang) {
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const locale = lang === 'id' ? 'id-ID' : 'en-US';
+
+    return date.toLocaleDateString(locale, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    });
+}

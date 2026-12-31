@@ -282,23 +282,38 @@ function renderSuggestions() {
     }
 
     if (suggestionsList) {
+        const lang = getLang();
         suggestionsList.innerHTML = nearbySuggestions.map((s, index) => {
             const holidayDate = new Date(s.holiday.date);
+            const leaveDates = Array.isArray(s.suggested_leave_dates) ? s.suggested_leave_dates : [];
+            const leaveDatesHtml = leaveDates.length > 0
+                ? `
+                    <div class="suggestion-leave-dates">
+                        <span class="suggestion-leave-label">
+                            <i class='bx bx-calendar-check'></i>
+                            ${leaveDates.length > 1 ? t('leaveDatesLabel') : t('leaveDateLabel')}
+                        </span>
+                        <div class="suggestion-leave-chips">
+                            ${leaveDates.map(date => `<span class="leave-date-chip">${formatLeaveDate(date, lang)}</span>`).join('')}
+                        </div>
+                    </div>`
+                : '';
             return `
                 <div class="suggestion-card" role="listitem" style="animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${0.4 + (index * 0.1)}s both;">
                     <div class="suggestion-header">
                         <div class="suggestion-date-badge">
-                            <span class="suggestion-date-month">${holidayDate.toLocaleDateString(getLang() === 'id' ? 'id-ID' : 'en-US', { month: 'short' }).toUpperCase()}</span>
+                            <span class="suggestion-date-month">${holidayDate.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short' }).toUpperCase()}</span>
                             <span class="suggestion-date-day">${holidayDate.getDate()}</span>
                         </div>
                         <div class="suggestion-content">
                             <div class="suggestion-title">${s.holiday.name}</div>
                             <div class="suggestion-meta">
                                 <i class='bx bx-time-five'></i>
-                                <span>${formatDateRange(s.period.start, s.period.end, getLang())} | <i class='bx bx-briefcase-alt'></i> ${s.leave_days_required} ${t('leaveDays')}</span>
+                                <span>${formatDateRange(s.period.start, s.period.end, lang)} | <i class='bx bx-briefcase-alt'></i> ${s.leave_days_required} ${t('leaveDays')}</span>
                             </div>
                         </div>
                     </div>
+                    ${leaveDatesHtml}
                     <div class="suggestion-reason">${s.reason}</div>
                 </div>
             `;
