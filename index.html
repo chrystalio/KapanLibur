@@ -11,13 +11,25 @@
     <meta name="keywords" content="hari libur, libur nasional, cuti bersama, kalender libur Indonesia, tanggal merah">
     <meta name="author" content="Kristoff">
     <link rel="canonical" href="https://kapanlibur.krisdev.my.id">
+    <link rel="alternate" hreflang="id" href="https://kapanlibur.krisdev.my.id/?lang=id">
+    <link rel="alternate" hreflang="en" href="https://kapanlibur.krisdev.my.id/?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://kapanlibur.krisdev.my.id/">
+
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B192C" media="(prefers-color-scheme: dark)">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kapanlibur.krisdev.my.id">
+    <meta property="og:site_name" content="KapanLibur">
     <meta property="og:title" content="KapanLibur - Informasi Hari Libur Nasional Indonesia">
     <meta property="og:description" content="Cek informasi hari libur nasional Indonesia dengan mudah. Dapatkan update libur nasional, cuti bersama, dan hitung mundur ke hari libur berikutnya.">
-    <meta property="og:image" content="https://kapanlibur.krisdev.my.id/assets/images/og-image.png">
+    <meta property="og:image" content="https://kapanlibur.krisdev.my.id/assets/images/og-image.png?v=2">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Tampilan KapanLibur dengan hitung mundur libur berikutnya dan saran cuti">
     <meta property="og:locale" content="id_ID">
     <meta property="og:locale:alternate" content="en_US">
 
@@ -26,7 +38,8 @@
     <meta name="twitter:url" content="https://kapanlibur.krisdev.my.id">
     <meta name="twitter:title" content="KapanLibur - Informasi Hari Libur Nasional Indonesia">
     <meta name="twitter:description" content="Cek informasi hari libur nasional Indonesia dengan mudah. Dapatkan update libur nasional, cuti bersama, dan hitung mundur ke hari libur berikutnya.">
-    <meta name="twitter:image" content="https://kapanlibur.krisdev.my.id/assets/images/og-image.png">
+    <meta name="twitter:image" content="https://kapanlibur.krisdev.my.id/assets/images/og-image.png?v=2">
+    <meta name="twitter:image:alt" content="Tampilan KapanLibur dengan hitung mundur libur berikutnya dan saran cuti">
 
     <!-- Favicon -->
     <link rel="icon" href="assets/calendar.ico" type="image/x-icon">
@@ -42,7 +55,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="assets/styles.min.css">
+    <link rel="stylesheet" href="assets/styles.min.css?v=6">
 
     <!-- Deferred Icons -->
     <link rel="preload" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -57,6 +70,7 @@
         "alternateName": "KapanLibur - Informasi Hari Libur Nasional Indonesia",
         "url": "https://kapanlibur.krisdev.my.id",
         "description": "Cek informasi hari libur nasional Indonesia dengan mudah. Dapatkan update libur nasional, cuti bersama, dan hitung mundur ke hari libur berikutnya.",
+        "image": "https://kapanlibur.krisdev.my.id/assets/images/og-image.png",
         "inLanguage": ["id", "en"],
         "publisher": {
             "@type": "Person",
@@ -86,23 +100,23 @@
     </header>
 
     <!-- Main Content -->
-    <main id="main-content" class="main-container" role="main">
-        <!-- Hero Section -->
-        <section class="hero stagger-1" aria-labelledby="today-label">
-            <p class="hero-label" id="todayLabel">Hari Ini</p>
-            <h1 class="hero-title" id="currentEvent">Memuat...</h1>
-            <p class="hero-date" id="currentDate"></p>
+    <main id="main-content" class="board" role="main">
+        <!-- Today's Status -->
+        <section class="today stagger-1" aria-labelledby="todayLabel">
+            <p class="eyebrow" id="todayLabel">Hari Ini</p>
+            <h1 class="today-title" id="currentEvent">Memuat...</h1>
+            <p class="today-date" id="currentDate"></p>
         </section>
 
         <!-- Next Holiday -->
-        <section class="stagger-2" aria-labelledby="upcoming-label">
-            <p class="section-title" id="upcomingLabel">Libur Yang Akan Datang</p>
-            <div class="next-holiday-card" id="nextHolidayCard" role="region" aria-live="polite">
-                <div class="next-holiday-info">
-                    <h2 id="upcomingEventName">Memuat...</h2>
-                    <p class="next-holiday-date" id="upcomingEventDate"></p>
+        <section class="next stagger-2" aria-labelledby="upcomingLabel">
+            <h2 class="eyebrow" id="upcomingLabel">Libur Yang Akan Datang</h2>
+            <div class="next-card" id="nextHolidayCard" role="region" aria-live="polite">
+                <div class="next-info">
+                    <h3 id="upcomingEventName">Memuat...</h3>
+                    <p class="next-date" id="upcomingEventDate"></p>
                 </div>
-                <div class="countdown-wrapper" role="timer" aria-live="off" aria-label="Hitung mundur ke hari libur">
+                <div class="countdown" role="timer" aria-live="off" aria-label="Hitung mundur ke hari libur">
                     <div class="countdown-item">
                         <span class="countdown-value" id="countDays" aria-label="hari">0</span>
                         <span class="countdown-label" id="labelDays">Hari</span>
@@ -124,11 +138,10 @@
         </section>
 
         <!-- Leave Suggestions -->
-        <section class="stagger-3" aria-labelledby="suggestions-label">
-            <p class="section-title" id="suggestionsLabel">Saran Cuti</p>
-            <div class="suggestions-grid" id="suggestionsList" role="list" aria-live="polite">
-                <!-- Loading state -->
-                <div class="empty-state" role="status">
+        <section class="suggestions stagger-3" aria-labelledby="suggestionsLabel">
+            <h2 class="eyebrow" id="suggestionsLabel">Saran Cuti</h2>
+            <div class="suggestions-list" id="suggestionsList" role="list" aria-live="polite">
+                <div class="state" role="status">
                     <div class="spinner" aria-label="Memuat data"></div>
                 </div>
             </div>
@@ -141,9 +154,9 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="assets/i18n.min.js" defer></script>
-    <script src="assets/api.min.js" defer></script>
-    <script src="assets/app.min.js" defer></script>
+    <script src="assets/i18n.min.js?v=6" defer></script>
+    <script src="assets/api.min.js?v=6" defer></script>
+    <script src="assets/app.min.js?v=6" defer></script>
 </body>
 
 </html>
