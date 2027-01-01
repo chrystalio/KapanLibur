@@ -51,7 +51,11 @@ function updateThemeIcons(theme) {
 
 // Initialize language on page load
 function initLanguage() {
-    const savedLang = localStorage.getItem('lang') || 'id';
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    const savedLang = (urlLang === 'id' || urlLang === 'en') ? urlLang : (localStorage.getItem('lang') || 'id');
+    if (urlLang === 'id' || urlLang === 'en') {
+        localStorage.setItem('lang', savedLang);
+    }
     document.documentElement.lang = savedLang;
     updateTranslations();
 }
@@ -103,14 +107,14 @@ function updateUI() {
     if (currentEventEl) {
         if (currentHoliday && currentHoliday.data) {
             currentEventEl.textContent = currentHoliday.data.name;
-            currentEventEl.style.color = 'var(--text-primary)';
+            currentEventEl.classList.remove('is-muted');
         } else if (currentHoliday && currentHoliday.message) {
             // Use API message when no holiday
             currentEventEl.textContent = currentHoliday.message;
-            currentEventEl.style.color = 'var(--text-tertiary)';
+            currentEventEl.classList.add('is-muted');
         } else {
-            currentEventEl.textContent = '—';
-            currentEventEl.style.color = 'var(--text-tertiary)';
+            currentEventEl.textContent = '...';
+            currentEventEl.classList.add('is-muted');
         }
     }
 
@@ -148,6 +152,7 @@ function updateStructuredData() {
             ? "Cek informasi hari libur nasional Indonesia dengan mudah. Dapatkan update libur nasional, cuti bersama, dan hitung mundur ke hari libur berikutnya."
             : "Check Indonesian national holidays easily. Get updates on national holidays, joint holidays, and countdown to upcoming holidays.",
         "inLanguage": lang,
+        "image": "https://kapanlibur.krisdev.my.id/assets/images/og-image.png",
         "applicationCategory": "UtilityApplication",
         "operatingSystem": "All",
         "offers": {
@@ -272,8 +277,8 @@ function renderSuggestions() {
     if (!nearbySuggestions || nearbySuggestions.length === 0) {
         if (suggestionsList) {
             suggestionsList.innerHTML = `
-                <div class="empty-state">
-                    <i class='bx bx-calendar-x'></i>
+                <div class="state empty-state" role="status">
+                    <i class='bx bx-calendar-x' aria-hidden="true"></i>
                     <p>${t('noNearbySuggestions')}</p>
                 </div>
             `;
@@ -283,14 +288,14 @@ function renderSuggestions() {
 
     if (suggestionsList) {
         const lang = getLang();
-        suggestionsList.innerHTML = nearbySuggestions.map((s, index) => {
+        suggestionsList.innerHTML = nearbySuggestions.map((s) => {
             const holidayDate = new Date(s.holiday.date);
             const leaveDates = Array.isArray(s.suggested_leave_dates) ? s.suggested_leave_dates : [];
             const leaveDatesHtml = leaveDates.length > 0
                 ? `
-                    <div class="suggestion-leave-dates">
+                    <div class="suggestion-leave">
                         <span class="suggestion-leave-label">
-                            <i class='bx bx-calendar-check'></i>
+                            <i class='bx bx-calendar-check' aria-hidden="true"></i>
                             ${leaveDates.length > 1 ? t('leaveDatesLabel') : t('leaveDateLabel')}
                         </span>
                         <div class="suggestion-leave-chips">
@@ -298,23 +303,38 @@ function renderSuggestions() {
                         </div>
                     </div>`
                 : '';
+            const totalDaysOff = Number(s.total_days_off);
+            const daysOffHtml = Number.isFinite(totalDaysOff) && totalDaysOff > 0
+                ? `
+                    <div class="suggestion-days">
+                        <span class="suggestion-days-value">${totalDaysOff}</span>
+                        <span class="suggestion-days-label">${t('daysOff')}</span>
+                    </div>`
+                : '';
             return `
-                <div class="suggestion-card" role="listitem" style="animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${0.4 + (index * 0.1)}s both;">
-                    <div class="suggestion-header">
-                        <div class="suggestion-date-badge">
+                <div class="suggestion" role="listitem">
+                    <div class="suggestion-head">
+                        <div class="suggestion-date" aria-hidden="true">
                             <span class="suggestion-date-month">${holidayDate.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short' }).toUpperCase()}</span>
                             <span class="suggestion-date-day">${holidayDate.getDate()}</span>
                         </div>
-                        <div class="suggestion-content">
-                            <div class="suggestion-title">${s.holiday.name}</div>
+                        <div class="suggestion-body">
+                            <h3 class="suggestion-title">${s.holiday.name}</h3>
                             <div class="suggestion-meta">
-                                <i class='bx bx-time-five'></i>
-                                <span>${formatDateRange(s.period.start, s.period.end, lang)} | <i class='bx bx-briefcase-alt'></i> ${s.leave_days_required} ${t('leaveDays')}</span>
+                                <span class="suggestion-meta-item">
+                                    <i class='bx bx-calendar' aria-hidden="true"></i>
+                                    ${formatDateRange(s.period.start, s.period.end, lang)}
+                                </span>
+                                <span class="suggestion-meta-item">
+                                    <i class='bx bx-briefcase-alt' aria-hidden="true"></i>
+                                    ${s.leave_days_required} ${t('leaveDays')}
+                                </span>
                             </div>
                         </div>
+                        ${daysOffHtml}
                     </div>
                     ${leaveDatesHtml}
-                    <div class="suggestion-reason">${s.reason}</div>
+                    <p class="suggestion-reason">${s.reason}</p>
                 </div>
             `;
         }).join('');
@@ -342,8 +362,8 @@ function showErrorState(containerId, messageKey = 'error') {
 
     const msg = errorMessages[lang];
     container.innerHTML = `
-        <div class="error-state">
-            <i class='bx bx-error-circle'></i>
+        <div class="state error-state">
+            <i class='bx bx-error-circle' aria-hidden="true"></i>
             <p>${msg.message}</p>
             <button class="retry-btn" onclick="retryLoadData()" aria-label="${msg.retry}">
                 ${msg.retry}
@@ -358,6 +378,32 @@ function retryLoadData() {
     const lang = getLang();
     apiCache[lang] = { today: null, next: null, suggestions: null };
     loadData(lang);
+}
+
+// Render the error state for the today and next sections
+function setErrorUI() {
+    const lang = getLang();
+    const message = lang === 'id' ? 'Gagal Memuat Data' : 'Failed to Load Data';
+
+    const currentEventEl = document.getElementById('currentEvent');
+    if (currentEventEl) {
+        currentEventEl.textContent = message;
+        currentEventEl.classList.add('is-muted');
+    }
+
+    const currentDateEl = document.getElementById('currentDate');
+    if (currentDateEl) {
+        currentDateEl.textContent = formatCurrentDate(lang);
+    }
+
+    const upcomingNameEl = document.getElementById('upcomingEventName');
+    if (upcomingNameEl) upcomingNameEl.textContent = message;
+
+    const upcomingDateEl = document.getElementById('upcomingEventDate');
+    if (upcomingDateEl) upcomingDateEl.textContent = '';
+
+    stopCountdown();
+    resetCountdown();
 }
 
 // Load holiday data from the API (with caching per language)
@@ -379,7 +425,7 @@ async function loadData(langParam) {
         // Show loading state for suggestions only if it's the initial load
         if (suggestions.length === 0 && suggestionsListEl) {
             suggestionsListEl.innerHTML = `
-                <div class="empty-state">
+                <div class="state" role="status">
                     <div class="spinner" aria-label="${lang === 'id' ? 'Memuat data' : 'Loading data'}"></div>
                 </div>
             `;
@@ -411,6 +457,7 @@ async function loadData(langParam) {
         updateStructuredData();
     } catch (error) {
         console.error('Error loading data:', error);
+        setErrorUI();
         showErrorState('suggestionsList');
     }
 }
